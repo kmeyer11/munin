@@ -1,0 +1,26 @@
+[project]
+name = "munin-engine"
+version = "0.1.0"
+description = "Munin analysemotor: lokal filanalyse uden netværk"
+authors = [
+    { name = "kristian meyer", email = "183391596+kristianmeyer1@users.noreply.github.com" }
+]
+requires-python = ">=3.13"
+dependencies = [
+    "olefile>=0.47",
+    "pillow>=13.0.0",
+    "pillow-heif>=1.9.0",
+    "pypdf>=7.3.1",
+]
+
+[project.scripts]
+munin-engine = "munin_engine.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
