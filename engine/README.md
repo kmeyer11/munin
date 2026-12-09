@@ -11,7 +11,10 @@ cd engine
 uv sync
 uv run munin-engine analyze sti/til/fil.pdf             # JSON
 uv run munin-engine analyze sti/til/fil.pdf --format md # Markdown-rapport
+uv run munin-engine analyze sti/til/fil.pdf --format pdf --out rapport.pdf --case "Sag 117" --analyst "KM"
 ```
+
+PDF-rapporten bruger de indbyggede DejaVu-skrifttyper (`src/munin_engine/assets/fonts/`, fri licens), så den ser ens ud på macOS og Windows og kan vise alle tegn fra filen.
 
 ## Understøttet
 
@@ -32,4 +35,4 @@ Kendte huller: tekst i gamle .doc/.xls læses kun som strenge. `.msg` er ikke d�
 uv run pytest
 ```
 
-Koden ligger i `src/munin_engine/`: `detect.py` (filtype), `core.py` (fælles flow), `analyzers/` (én fil pr. type), `entities.py`, `markdown.py`, `cli.py`.
+Koden ligger i `src/munin_engine/`: `detect.py` (filtype), `core.py` (fælles flow), `analyzers/` (én fil pr. type), `entities.py`, `markdown.py`, `pdfreport.py`, `cli.py`.

@@ -37,7 +37,7 @@ HEADERS = [
     ("X-Originating-IP", "x_originating_ip", "Afsenderens IP (X-Originating-IP)"),
     ("X-Sender-IP", "x_sender_ip", "Afsenderens IP (X-Sender-IP)"),
 ]
-RECEIVED = re.compile(r"from\s+(?P<from>.+?)\s+by\s+(?P<by>\S+)(?P<rest>.*?)(?:;\s*(?P<date>.+))?$", re.S | re.I)
+RECEIVED = re.compile(r"from\s+(?P<from>.+?)\s+by\s+(?P<by>[^\s;]+)(?P<rest>.*?)(?:;\s*(?P<date>.+))?$", re.S | re.I)
 AUTH = re.compile(r"\b(spf|dkim|dmarc|arc)=(\w+)", re.I)
 
 
