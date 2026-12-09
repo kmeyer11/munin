@@ -7,7 +7,7 @@ Status: retning besluttet, intet bygget endnu (oprettet 2026-12-09, retning lagt
 ## Forhold til Hugin
 
 - Selvstændigt projekt. Ingen kobling, ingen delt database eller API.
-- Samme familie: samme mørke stil og messing-accent. Brugerfladen er HTML/CSS/JS, så Hugins stil kan genbruges.
+- Samme familie: samme mørke stil og samme messing-accent (`#d4b07a`) som Hugin, selvom Munins logo er sølv. Sølv som accent blev afprøvet og fravalgt 2026-12-09. Brugerfladen er HTML/CSS/JS, så Hugins stil kan genbruges.
 - Logo: `assets/brand/munin-original.jpeg`, beskåret som Hugins af `assets/brand/make_icons.py` (ikon, favicon, fuld udgave, app-ikon til Dock/proceslinje og en lys udgave til PDF).
 - Ikke samme driftsform: Munin er en desktop-app, ikke Docker på localhost (se Beslutninger).
 - Navnet: Odins to ravne. Hugin = tanke, Munin = hukommelse.
