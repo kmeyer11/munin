@@ -10,10 +10,15 @@ from . import entities
 LEVEL = {"warning": "Advarsel", "notice": "Bemærk", "info": "Info"}
 
 
-def render(report: dict[str, Any]) -> str:
+def render(report: dict[str, Any], case: str | None = None, analyst: str | None = None) -> str:
     out = [f"# {report['file']['name']}", ""]
     out.append(f"{report['kind_label']} · analyseret {dt.datetime.now().astimezone().isoformat(timespec='seconds')} · Munin-motor {report['engine_version']}")
     out.append("")
+    if case:
+        out.append(f"- **Sag:** {case}")
+    if analyst:
+        out.append(f"- **Udarbejdet af:** {analyst}")
+    out += [f"- **SHA-256:** `{report['file']['sha256']}`", ""]
 
     if report["findings"]:
         out += ["## Fund", ""]

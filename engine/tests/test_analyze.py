@@ -77,6 +77,8 @@ def test_eml_route_auth_and_spoofing(eml):
     assert f["spf"] == "fail"
     route = next(t for s in r["sections"] for t in s["tables"] if t["title"] == "Received")
     assert route["rows"][0][1].startswith("[203.0.113.7]")  # oldest hop first
+    assert route["rows"][0][2] == "mx.bank.dk"
+    assert route["rows"][0][3] == "Mon, 1 Jan 2024 10:00:00 +0000"
     text = findings(r)
     assert "SPF" in text
     assert "andet.example" in text
@@ -131,3 +133,14 @@ def test_cli_json_and_markdown(docx, capsys):
 def test_cli_missing_file(capsys):
     assert cli.main(["analyze", "/findes/ikke"]) == 2
     assert "findes ikke" in json.loads(capsys.readouterr().out)["error"]
+
+
+def test_cli_pdf(eml, tmp_path, capsys):
+    out = tmp_path / "rapport.pdf"
+    assert cli.main(["analyze", str(eml), "--format", "pdf", "--out", str(out), "--case", "Sag 1", "--analyst", "KM"]) == 0
+    assert json.loads(capsys.readouterr().out)["written"] == str(out.resolve())
+    from pypdf import PdfReader
+
+    text = "\n".join(p.extract_text() for p in PdfReader(out).pages)
+    assert "phish.eml" in text and "Sag 1" in text and "ADVARSEL" in text
+    assert "Bekræft din konto" in text  # æ survives: bundled Unicode font

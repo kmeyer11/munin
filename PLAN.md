@@ -8,6 +8,7 @@ Status: retning besluttet, intet bygget endnu (oprettet 2026-12-09, retning lagt
 
 - Selvstændigt projekt. Ingen kobling, ingen delt database eller API.
 - Samme familie: samme mørke stil og messing-accent. Brugerfladen er HTML/CSS/JS, så Hugins stil kan genbruges.
+- Logo: `assets/brand/munin-original.jpeg`, beskåret som Hugins af `assets/brand/make_icons.py` (ikon, favicon, fuld udgave, app-ikon til Dock/proceslinje og en lys udgave til PDF).
 - Ikke samme driftsform: Munin er en desktop-app, ikke Docker på localhost (se Beslutninger).
 - Navnet: Odins to ravne. Hugin = tanke, Munin = hukommelse.
 
@@ -71,7 +72,7 @@ Fire filtyper først (besluttet 2026-12-09): billeder, PDF, Office, e-mail. Andr
 - Arkiver: indholdsliste.
 - Tekst: udtræk af e-mails, telefonnumre, URL'er, domæner, IP'er, IBAN, CPR-numre.
 - Entropi og strenge (tegn på kryptering eller skjult indhold).
-- Rapport i appen, kan gemmes som Markdown.
+- Rapport i appen. Eksport som **PDF er standard** (det format, man oftest arbejder med): én knap eller ⌘E/Ctrl+E, valgfri sag og "udarbejdet af", A4 med logo, sidetal, motorversion og SHA-256. Markdown som sekundært format. PDF'en laves af motoren med indbygget skrifttype, så den er ens på Mac og Windows.
 - "Søg efter opdatering" med stabil- og beta-kanal, så nye versioner er lette at prøve fra start.
 
 ### Fase 2: Overblik og hukommelse
