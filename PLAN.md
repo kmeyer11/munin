@@ -2,7 +2,7 @@
 
 Søsterværktøj til Hugin. Hugin er vejviseren til værktøjerne; Munin er hukommelsen: analyse, lagring og overblik over filer og fund.
 
-Status: retning besluttet, intet bygget endnu (oprettet 2026-12-09, retning lagt 2026-12-09).
+Status: fase 1 bygget som app (2026-12-10). Mangler updater-nøgle og første release (se `RELEASING.md`).
 
 ## Forhold til Hugin
 
@@ -28,9 +28,12 @@ Status: retning besluttet, intet bygget endnu (oprettet 2026-12-09, retning lagt
 
 ## Arkitektur
 
-- **Skal:** Tauri 2. Giver .dmg og .msi, lille app og en tilladelsesmodel, hvor netværk kan slås helt fra.
+- **Skal:** Tauri 2. Giver .dmg og en NSIS-installer (.exe), lille app og en tilladelsesmodel, hvor netværk kan slås helt fra.
+- **Windows-installer: NSIS, ikke .msi** (besluttet 2026-12-10). WiX/.msi afviser versioner som `0.2.0-beta.1`, og beta-kanalen har brug for dem.
 - **Brugerflade:** HTML/CSS/JS i Tauri-vinduet. Ingen eksterne ressourcer.
-- **Analysemotor:** Python, pakket som sidecar-program (PyInstaller) pr. platform. Kan også køres alene som CLI, hvilket gør den let at teste.
+- **Analysemotor:** Python, pakket med PyInstaller pr. platform. Kan også køres alene som CLI, hvilket gør den let at teste.
+  - Pakkes som mappe og lægges i appen som ressource. Rust starter den direkte (besluttet 2026-12-10). Én fil (`--onefile`) pakker sig selv ud ved hvert kald: 1,6 s pr. analyse mod 0,2 s.
+  - Eksport sender den viste rapport til motoren (`render`), så PDF'en er præcis det, brugeren så.
 - **Lager:** SQLite krypteret med SQLCipher, låst med adgangskode. Ligger i brugerens app-datamappe.
 - **Lokal AI (fase 3):** llama.cpp (`llama-server`) pakket med som sidecar, så brugeren ikke skal installere Ollama eller andet. Metal på Mac, Vulkan eller CUDA på Windows.
 - **Build:** Tauri krydskompilerer ikke godt. GitHub Actions bygger på `macos-latest` og `windows-latest`.
@@ -72,7 +75,7 @@ Fire filtyper først (besluttet 2026-12-09): billeder, PDF, Office, e-mail. Andr
 - Arkiver: indholdsliste.
 - Tekst: udtræk af e-mails, telefonnumre, URL'er, domæner, IP'er, IBAN, CPR-numre.
 - Entropi og strenge (tegn på kryptering eller skjult indhold).
-- Rapport i appen. Eksport som **PDF er standard** (det format, man oftest arbejder med): én knap eller ⌘E/Ctrl+E, valgfri sag og "udarbejdet af", A4 med logo, sidetal, motorversion og SHA-256. Markdown som sekundært format. PDF'en laves af motoren med indbygget skrifttype, så den er ens på Mac og Windows.
+- Rapport i appen. Eksport som **PDF er standard** (forhåndsvisning af PDF'en i dialogen er udskudt) (det format, man oftest arbejder med): én knap eller ⌘E/Ctrl+E, valgfri sag og "udarbejdet af", A4 med logo, sidetal, motorversion og SHA-256. Markdown som sekundært format. PDF'en laves af motoren med indbygget skrifttype, så den er ens på Mac og Windows.
 - "Søg efter opdatering" med stabil- og beta-kanal, så nye versioner er lette at prøve fra start.
 
 ### Fase 2: Overblik og hukommelse
@@ -104,5 +107,5 @@ Fire filtyper først (besluttet 2026-12-09): billeder, PDF, Office, e-mail. Andr
 
 ## Åbne spørgsmål
 
-- GitHub-repo: offentligt eller privat? Updater henter fra GitHub Releases; et privat repo kræver et andet release-sted.
+- Repoet er offentligt (tjekket 2026-12-10), så updateren henter fra GitHub Releases. Bliver det privat, skal releases ligge et andet sted.
 - Hvornår betales for signering: før første udsendelse til andre, ikke før.
