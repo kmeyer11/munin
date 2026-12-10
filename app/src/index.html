@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Munin</title>
+<link rel="stylesheet" href="styles.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand"><img src="assets/icon.png" width="30" height="30" alt="">MUNIN</div>
+    <div class="crumb" id="crumb"></div>
+    <div class="topnav">
+      <span class="ver" id="ver"></span>
+      <button class="btn ghost" id="open-update" type="button"></button>
+    </div>
+  </header>
+  <main class="main" id="main"></main>
+  <footer class="status">
+    <span class="off">Offline · intet forlader maskinen</span>
+    <span id="engine-ver">Motor …</span>
+    <span class="r">Billeder · PDF · Office · E-mail</span>
+  </footer>
+  <div id="overlay"></div>
+  <div class="toast hidden" id="toast" role="alert"></div>
+</div>
+</body>
+</html>
