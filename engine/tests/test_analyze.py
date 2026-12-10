@@ -144,3 +144,42 @@ def test_cli_pdf(eml, tmp_path, capsys):
     text = "\n".join(p.extract_text() for p in PdfReader(out).pages)
     assert "phish.eml" in text and "Sag 1" in text and "ADVARSEL" in text
     assert "Bekræft din konto" in text  # æ survives: bundled Unicode font
+
+
+def _pdf_text(path) -> str:
+    from pypdf import PdfReader
+
+    return "\n".join(p.extract_text() for p in PdfReader(path).pages)
+
+
+def test_cli_render_uses_given_report(eml, tmp_path, capsys, monkeypatch):
+    """The app exports the report it already shows, so the file is not read again."""
+    report = run(eml)
+    report["file"]["name"] = "vist-i-appen.eml"
+    out = tmp_path / "r.pdf"
+    monkeypatch.setattr("sys.stdin", __import__("io").StringIO(json.dumps(report)))
+    assert cli.main(["render", "-", "--format", "pdf", "--out", str(out), "--case", "Sag 2"]) == 0
+    assert json.loads(capsys.readouterr().out)["written"] == str(out.resolve())
+    text = _pdf_text(out)
+    assert "vist-i-appen.eml" in text and "Sag 2" in text
+
+
+def test_include_leaves_out_parts(eml, tmp_path, capsys):
+    report_path = tmp_path / "r.json"
+    report_path.write_text(json.dumps(run(eml)), encoding="utf-8")
+    assert cli.main(["render", str(report_path), "--format", "md", "--include", "file"]) == 0
+    md = capsys.readouterr().out
+    assert "## Fund" not in md and "## Headers" not in md and "## Fundet i teksten" not in md
+    assert "## Fil" in md
+
+    out = tmp_path / "r.pdf"
+    assert cli.main(["render", str(report_path), "--format", "pdf", "--out", str(out), "--include", "findings"]) == 0
+    text = _pdf_text(out)
+    assert "ADVARSEL" in text and "Fil og hashes" not in text and "Headers" not in text
+
+
+def test_include_rejects_unknown_part(eml):
+    import pytest
+
+    with pytest.raises(SystemExit):
+        cli.main(["analyze", str(eml), "--include", "alt"])

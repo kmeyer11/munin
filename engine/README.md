@@ -12,7 +12,12 @@ uv sync
 uv run munin-engine analyze sti/til/fil.pdf             # JSON
 uv run munin-engine analyze sti/til/fil.pdf --format md # Markdown-rapport
 uv run munin-engine analyze sti/til/fil.pdf --format pdf --out rapport.pdf --case "Sag 117" --analyst "KM"
+
+# Rapport ud fra JSON, appen allerede har (fil eller - for stdin). Filen læses ikke igen.
+uv run munin-engine render rapport.json --format pdf --out rapport.pdf --include findings,file
 ```
+
+`--include` vælger dele: `findings`, `details` (alle afsnit undtagen filen), `entities`, `file`. Standard er alle.
 
 PDF-rapporten bruger de indbyggede DejaVu-skrifttyper (`src/munin_engine/assets/fonts/`, fri licens), så den ser ens ud på macOS og Windows og kan vise alle tegn fra filen.
 

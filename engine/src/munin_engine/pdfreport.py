@@ -10,6 +10,7 @@ from fpdf import FPDF, FontFace
 from fpdf.enums import TableBordersLayout, XPos, YPos
 
 from . import entities
+from .report import PARTS, keep_sections
 
 ASSETS = Path(__file__).parent / "assets"
 LEVEL = {"warning": "ADVARSEL", "notice": "BEMÆRK", "info": "INFO"}
@@ -75,12 +76,17 @@ class _Doc(FPDF):
         self.ln(1)
 
 
-def render(report: dict[str, Any], case: str | None = None, analyst: str | None = None) -> bytes:
+def render(
+    report: dict[str, Any],
+    case: str | None = None,
+    analyst: str | None = None,
+    include: frozenset[str] = frozenset(PARTS),
+) -> bytes:
     generated = dt.datetime.now().astimezone().strftime("%Y-%m-%d %H:%M %z")
     pdf = _Doc(report, generated)
     pdf.add_page()
-    files = next(s for s in report["sections"] if s["id"] == "file")
-    size = next((f["value"] for f in files["fields"] if f["key"] == "size"), "")
+    files = next((s for s in report["sections"] if s["id"] == "file"), None)
+    size = next((f["value"] for f in files["fields"] if f["key"] == "size"), "") if files else ""
 
     pdf.set_font("sans", "B", 17)
     pdf.set_text_color(*INK)
@@ -97,21 +103,22 @@ def render(report: dict[str, Any], case: str | None = None, analyst: str | None 
         summary.insert(1 if case else 0, ("Udarbejdet af", analyst, False))
     _kv(pdf, [(k, v, m) for k, v, m in summary], shaded=True)
 
-    if report["findings"]:
+    if "findings" in include and report["findings"]:
         pdf.h2(f"Fund ({len(report['findings'])})")
         for f in report["findings"]:
             _finding(pdf, f["level"], f["text"])
 
-    for s in report["sections"]:
-        if s["id"] == "file":
-            continue
-        _section(pdf, s)
+    sections = keep_sections(report, include)
+    for s in sections:
+        if s["id"] != "file":
+            _section(pdf, s)
 
-    if report["entities"]:
+    if "entities" in include and report["entities"]:
         pdf.h2("Fundet i teksten")
         _kv(pdf, [(f"{entities.LABELS.get(k, k)} ({len(v)})", "\n".join(v), True) for k, v in report["entities"].items()])
 
-    _section(pdf, {**files, "title": "Fil og hashes"})
+    if files and files in sections:
+        _section(pdf, {**files, "title": "Fil og hashes"})
 
     if report["errors"]:
         pdf.h2("Fejl under analyse")

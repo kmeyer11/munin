@@ -82,3 +82,12 @@ class Report:
         d = asdict(self)
         d["sections"] = [s for s in d["sections"] if s["fields"] or s["tables"]]
         return d
+
+
+# Parts of a report the user can leave out of an export. "details" is every section except the file basics.
+PARTS = ("findings", "details", "entities", "file")
+
+
+def keep_sections(report: dict[str, Any], include: frozenset[str]) -> list[dict[str, Any]]:
+    """Sections to render, in report order, given the chosen parts."""
+    return [s for s in report["sections"] if ("file" if s["id"] == "file" else "details") in include]
