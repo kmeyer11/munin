@@ -149,7 +149,7 @@ async function analyzePath(path) {
     const report = await invoke("analyze", { path });
     const session = { report, at: new Date(), preview: null, case: "" };
     if (report.kind === "image") {
-      session.preview = await invoke("preview", { path: report.file.path }).catch(() => null);
+      session.preview = await invoke("preview", { path }).catch(() => null);
     }
     state.sessions.push(session);
     state.busy = null;
