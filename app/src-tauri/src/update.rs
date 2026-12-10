@@ -30,7 +30,11 @@ pub struct Progress {
 }
 
 #[tauri::command]
-pub async fn check_update(app: AppHandle, state: State<'_, AppState>, channel: String) -> Result<Option<Found>, String> {
+pub async fn check_update(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    channel: String,
+) -> Result<Option<Found>, String> {
     let endpoint = match channel.as_str() {
         "beta" => BETA,
         "stable" => STABLE,
@@ -64,7 +68,11 @@ pub async fn check_update(app: AppHandle, state: State<'_, AppState>, channel: S
 }
 
 #[tauri::command]
-pub async fn install_update(app: AppHandle, state: State<'_, AppState>, progress: Channel<Progress>) -> Result<(), String> {
+pub async fn install_update(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    progress: Channel<Progress>,
+) -> Result<(), String> {
     let update: Update = state
         .pending
         .lock()

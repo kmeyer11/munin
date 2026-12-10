@@ -51,12 +51,19 @@ async fn info(app: AppHandle) -> Result<Info, String> {
     })
     .await
     .map_err(|e| e.to_string())??;
-    Ok(Info { app: app.package_info().version.to_string(), engine })
+    Ok(Info {
+        app: app.package_info().version.to_string(),
+        engine,
+    })
 }
 
 #[tauri::command]
 async fn pick_file(app: AppHandle) -> Option<String> {
-    let picked = app.dialog().file().set_title("Vælg en fil til analyse").blocking_pick_file()?;
+    let picked = app
+        .dialog()
+        .file()
+        .set_title("Vælg en fil til analyse")
+        .blocking_pick_file()?;
     picked.into_path().ok().map(|p| p.to_string_lossy().into_owned())
 }
 
@@ -113,7 +120,11 @@ struct ExportRequest {
 
 /// Asks where to save, then lets the engine write the file. Returns the path, or None if cancelled.
 #[tauri::command]
-async fn export_report(app: AppHandle, state: State<'_, AppState>, req: ExportRequest) -> Result<Option<String>, String> {
+async fn export_report(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    req: ExportRequest,
+) -> Result<Option<String>, String> {
     let (ext, label) = match req.format.as_str() {
         "pdf" => ("pdf", "PDF"),
         "md" => ("md", "Markdown"),
@@ -154,10 +165,20 @@ async fn export_report(app: AppHandle, state: State<'_, AppState>, req: ExportRe
 fn safe_name(name: &str) -> String {
     let cleaned: String = name
         .chars()
-        .map(|c| if "/\\:*?\"<>|".contains(c) || c.is_control() { '_' } else { c })
+        .map(|c| {
+            if "/\\:*?\"<>|".contains(c) || c.is_control() {
+                '_'
+            } else {
+                c
+            }
+        })
         .collect();
     let trimmed = cleaned.trim().trim_matches('.');
-    if trimmed.is_empty() { "rapport".into() } else { trimmed.into() }
+    if trimmed.is_empty() {
+        "rapport".into()
+    } else {
+        trimmed.into()
+    }
 }
 
 fn written_path(state: &AppState, path: &str) -> Result<PathBuf, String> {
@@ -172,13 +193,17 @@ fn written_path(state: &AppState, path: &str) -> Result<PathBuf, String> {
 #[tauri::command]
 fn open_written(app: AppHandle, state: State<'_, AppState>, path: String) -> Result<(), String> {
     let path = written_path(&state, &path)?;
-    app.opener().open_path(path.to_string_lossy(), None::<&str>).map_err(|e| e.to_string())
+    app.opener()
+        .open_path(path.to_string_lossy(), None::<&str>)
+        .map_err(|e| e.to_string())
 }
 
 #[tauri::command]
 fn reveal_written(app: AppHandle, state: State<'_, AppState>, path: String) -> Result<(), String> {
     let path = written_path(&state, &path)?;
-    app.opener().reveal_item_in_dir(Path::new(&path)).map_err(|e| e.to_string())
+    app.opener()
+        .reveal_item_in_dir(Path::new(&path))
+        .map_err(|e| e.to_string())
 }
 
 /// Opens OpenStreetMap in the user's browser. The page asks first; Munin itself makes no request.

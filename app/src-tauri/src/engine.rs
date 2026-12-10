@@ -7,7 +7,11 @@ use std::process::{Command, Stdio};
 use serde_json::Value;
 use tauri::{AppHandle, Manager};
 
-const EXE: &str = if cfg!(windows) { "munin-engine.exe" } else { "munin-engine" };
+const EXE: &str = if cfg!(windows) {
+    "munin-engine.exe"
+} else {
+    "munin-engine"
+};
 
 fn exe(app: &AppHandle) -> Result<PathBuf, String> {
     let dir = app
