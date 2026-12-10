@@ -36,7 +36,7 @@ Status: fase 1 bygget som app (2026-12-10). Mangler updater-nøgle og første re
   - Eksport sender den viste rapport til motoren (`render`), så PDF'en er præcis det, brugeren så.
 - **Lager:** SQLite krypteret med SQLCipher, låst med adgangskode. Ligger i brugerens app-datamappe.
 - **Lokal AI (fase 3):** llama.cpp (`llama-server`) pakket med som sidecar, så brugeren ikke skal installere Ollama eller andet. Metal på Mac, Vulkan eller CUDA på Windows.
-- **Build:** Tauri krydskompilerer ikke godt. GitHub Actions bygger på `macos-latest` og `windows-latest`.
+- **Build:** Tauri krydskompilerer ikke godt. GitHub Actions bygger på `macos-15` og `windows-latest`.
 - Fallback, hvis Tauri + sidecar bliver for tungt: Python + pywebview (samme brugerflade, ét sprog, større app).
 
 ## Fortrolighed

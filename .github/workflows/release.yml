@@ -15,7 +15,7 @@ jobs:
       fail-fast: true
       matrix:
         include:
-          - os: macos-latest
+          - os: macos-15
             bundles: app,dmg
           - os: windows-latest
             bundles: nsis
