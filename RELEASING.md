@@ -22,6 +22,8 @@ npx tauri signer generate -w ~/.tauri/munin.key
 
 4. Gem `~/.tauri/munin.key` og kodeordet et sikkert sted (fx en adgangskodeboks). Mister du dem, kan installerede apps ikke opdatere længere.
 
+CI-jobbet `updater key` signerer en testfil med de to secrets og tjekker den mod den offentlige nøgle. Fejler det, passer kodeord og nøgle ikke sammen.
+
 ## Hver udgivelse
 
 1. Sæt samme version i `app/package.json` og `app/src-tauri/Cargo.toml` (fx `0.1.0-beta.2`). Kør `cargo check` i `app/src-tauri`, så `Cargo.lock` følger med. Commit og push til `main`.
