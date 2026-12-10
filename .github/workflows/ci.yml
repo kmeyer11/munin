@@ -43,3 +43,32 @@ jobs:
         run: |
           cargo fmt --check
           cargo clippy --locked -- -D warnings
+
+  # Signs a file with the repo's updater secrets and verifies it with the public key the app ships.
+  # Catches a wrong password or a mismatched key before a release tag is pushed.
+  updater-key:
+    name: updater key
+    runs-on: ubuntu-latest
+    # Secrets are not available to pull requests from forks.
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: npm ci
+        working-directory: app
+      - name: Sign with the secrets, verify with tauri.conf.json's public key
+        working-directory: app
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: |
+          sudo apt-get install -y -qq minisign >/dev/null
+          echo "munin" > "$RUNNER_TEMP/test.txt"
+          npx tauri signer sign "$RUNNER_TEMP/test.txt"
+          node -p "require('./src-tauri/tauri.conf.json').plugins.updater.pubkey" | base64 -d > "$RUNNER_TEMP/pub.key"
+          base64 -d < "$RUNNER_TEMP/test.txt.sig" > "$RUNNER_TEMP/test.minisig"
+          minisign -V -p "$RUNNER_TEMP/pub.key" -m "$RUNNER_TEMP/test.txt" -x "$RUNNER_TEMP/test.minisig"
