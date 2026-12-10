@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Kun kernen (vindue, hændelser, træk-og-slip). Fil, dialog, udklipsholder, opdatering og browser går gennem Munins egne kommandoer i Rust, så siden selv ikke kan nå filsystem eller net.",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}
