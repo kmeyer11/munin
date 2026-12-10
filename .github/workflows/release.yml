@@ -1,0 +1,97 @@
+# Push a tag like v0.1.0-beta.2 (beta) or v0.2.0 (stable). See RELEASING.md.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: ${{ matrix.os }}
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - os: macos-latest
+            bundles: app,dmg
+          - os: windows-latest
+            bundles: nsis
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read release notes from the tag message
+        id: notes
+        shell: bash
+        run: |
+          git fetch --force origin "refs/tags/${GITHUB_REF_NAME}:refs/tags/${GITHUB_REF_NAME}"
+          {
+            echo "body<<MUNIN_EOF"
+            git for-each-ref "refs/tags/${GITHUB_REF_NAME}" --format='%(contents:body)'
+            echo "MUNIN_EOF"
+          } >> "$GITHUB_OUTPUT"
+      - name: Tag must match the app version
+        shell: bash
+        run: |
+          app=$(node -p "require('./app/package.json').version")
+          cargo=$(sed -n 's/^version = "\(.*\)"/\1/p' app/src-tauri/Cargo.toml | head -1)
+          [ "v$app" = "$GITHUB_REF_NAME" ] && [ "$app" = "$cargo" ] || {
+            echo "Tag $GITHUB_REF_NAME, package.json $app, Cargo.toml $cargo skal passe sammen."; exit 1; }
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: astral-sh/setup-uv@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: app/src-tauri
+
+      - name: Engine tests
+        working-directory: engine
+        run: uv run pytest -q
+      - name: Build engine for the app
+        run: python scripts/build-sidecar.py
+      - name: Smoke test the built engine
+        run: python scripts/smoke-engine.py
+
+      - run: npm ci
+        working-directory: app
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        with:
+          projectPath: app
+          tagName: ${{ github.ref_name }}
+          releaseName: Munin __VERSION__
+          releaseBody: ${{ steps.notes.outputs.body }}
+          releaseDraft: false
+          prerelease: ${{ contains(github.ref_name, '-') }}
+          includeUpdaterJson: true
+          args: --bundles ${{ matrix.bundles }} --config src-tauri/tauri.release.conf.json
+
+  # The beta channel reads its manifest from a rolling pre-release tagged beta-channel.
+  # Every release, beta or stable, lands there, so beta users also get new stable versions.
+  # Stable users read releases/latest, which GitHub keeps on the newest non-pre-release.
+  beta-channel:
+    needs: build
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Copy latest.json to the beta channel
+        run: |
+          gh release download "$GITHUB_REF_NAME" --pattern latest.json --dir .
+          gh release view beta-channel >/dev/null 2>&1 || gh release create beta-channel --prerelease \
+            --title "Beta-kanal (manifest)" --notes "Bruges af Munins opdateringsknap på Beta-kanalen. Hent appen fra de nummererede releases."
+          gh release upload beta-channel latest.json --clobber
