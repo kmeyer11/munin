@@ -9,8 +9,41 @@ permissions:
   contents: write
 
 jobs:
+  # CI also runs on macos-15 when main is pushed, usually seconds before the tag.
+  # Two macOS jobs queued at once often leave one waiting until GitHub cancels it,
+  # so the builds start only when CI on this commit has finished.
+  wait-for-ci:
+    name: wait for CI
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      actions: read
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Wait until CI on this commit has finished
+        run: |
+          start=$(date +%s)
+          while :; do
+            runs=$(gh run list --workflow ci.yml --commit "$GITHUB_SHA" --json status --jq 'length')
+            open=$(gh run list --workflow ci.yml --commit "$GITHUB_SHA" --json status --jq 'map(select(.status != "completed")) | length')
+            waited=$(( $(date +%s) - start ))
+            if [ "$open" -gt 0 ]; then
+              echo "CI is still running on $GITHUB_SHA. Waited ${waited}s."
+            elif [ "$runs" -eq 0 ] && [ "$waited" -lt 60 ]; then
+              echo "No CI run on $GITHUB_SHA yet. Waiting in case it was just pushed."
+            else
+              break
+            fi
+            sleep 20
+          done
+          gh run list --workflow ci.yml --commit "$GITHUB_SHA" --json conclusion,url \
+            --jq '.[] | "CI \(.conclusion): \(.url)"'
+
   build:
     name: ${{ matrix.os }}
+    needs: wait-for-ci
     strategy:
       fail-fast: true
       matrix:
