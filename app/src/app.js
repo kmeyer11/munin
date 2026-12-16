@@ -222,7 +222,7 @@ function showReport(session) {
   const size = fileSec.fields.find((f) => f.key === "size")?.value ?? "";
   const n = (s) => s.fields.length + s.tables.reduce((a, t) => a + t.rows.length, 0);
 
-  setCrumb(`Rapport <span>›</span> <b>${esc(r.file.name)}</b>`);
+  setCrumb(`<button class="crumb-home" type="button" id="crumb-home">Start</button><span>›</span><b>${esc(r.file.name)}</b>`);
 
   const toc = [
     `<button type="button" class="${counts.warning ? "hot" : ""}" data-jump="sec-findings">Fund<em>${r.findings.length}</em></button>`,
@@ -249,7 +249,7 @@ function showReport(session) {
         <button class="btn primary" type="button" data-export="pdf">${ico.save}Eksportér PDF<span class="kbd">${MOD}E</span></button>
         <button class="btn" type="button" data-export="md">${ico.file(16)}Gem som Markdown</button>
         <button class="btn" type="button" id="copy-hashes">${ico.copy}Kopiér alle hashes</button>
-        <button class="btn" type="button" id="new-file">${ico.plus}Analysér ny fil</button>
+        <button class="btn" type="button" id="new-file">${ico.plus}Analysér ny fil<span class="kbd">${MOD}N</span></button>
       </div>
       <div><h3>I rapporten</h3><nav class="toc">${toc}</nav></div>
     </aside>`;
@@ -505,7 +505,7 @@ document.addEventListener("click", (e) => {
   if (!t) return;
   if (t.hasAttribute("data-close")) return closeOverlay();
   if (t.id === "pick") return pickFile();
-  if (t.id === "new-file") return showStart();
+  if (["new-file", "home", "crumb-home"].includes(t.id)) return showStart();
   if (t.id === "open-update") return openUpdate();
   if (t.id === "copy-hashes") return copyHashes();
   if (t.id === "open-map") return confirmMap(Number(t.dataset.lat), Number(t.dataset.lon));
@@ -532,6 +532,9 @@ document.addEventListener("keydown", (e) => {
   } else if (mod && e.key.toLowerCase() === "o") {
     e.preventDefault();
     pickFile();
+  } else if (mod && e.key.toLowerCase() === "n" && state.current) {
+    e.preventDefault();
+    showStart();
   }
 });
 
