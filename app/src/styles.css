@@ -20,6 +20,9 @@ button:disabled { cursor: default; opacity: .6; }
 .topbar { flex: none; display: flex; align-items: center; gap: 16px; padding: 12px 28px; border-bottom: 1px solid var(--line); }
 .brand { display: flex; align-items: center; gap: 10px; font-family: var(--mono); font-weight: 700; font-size: 15px; letter-spacing: .3em; }
 .brand img { border-radius: 7px; }
+button.brand { background: none; border: 0; padding: 0; color: var(--text); }
+.crumb-home { background: none; border: 0; padding: 0; color: var(--muted); font-size: inherit; }
+.crumb-home:hover { color: var(--accent); text-decoration: underline; }
 .crumb { color: var(--muted); font-size: 13.5px; display: flex; gap: 8px; align-items: center; min-width: 0; }
 .crumb b { color: var(--text); font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .topnav { margin-left: auto; display: flex; align-items: center; gap: 10px; flex: none; }
