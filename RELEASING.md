@@ -36,6 +36,8 @@ CI-jobbet `updater key` signerer en testfil med de to secrets og tjekker den mod
    ```
 
 3. Workflowet stopper, hvis tag og versioner ikke passer sammen.
+4. Byggene starter først, når CI på samme commit er færdig (jobbet `wait for CI`). CI og udgivelsen kører begge på `macos-15`, og når de står i kø samtidig, annullerer GitHub ofte den ene efter 15 minutter uden maskine.
+5. Bliver Mac-jobbet alligevel annulleret, kør kun det igen: `gh run rerun <run-id> --failed`.
 
 ## Kanaler
 
